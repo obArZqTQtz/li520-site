@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>li520 · skill 机器人总部</title>
+<meta name="description" content="仓库下载安装的 skill 机器人一页看全，点开就能下达任务。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0f14;color:#e8eef4;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55;padding:18px 14px 48px}
+.wrap{max-width:760px;margin:0 auto}
+header{text-align:center;padding:22px 0 6px}
+h1{font-size:32px}h1 .heart{color:#ff5c7a}
+.sub{color:#93a5b5;margin-top:6px;font-size:14px}
+.domains{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0}
+.domains span{background:#131c26;border:1px solid #223145;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#b9cbdc}
+.cat{font-size:15px;color:#ffd166;margin:24px 2px 10px}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#111922;border:1px solid #1f2d3f;border-radius:14px;padding:14px 16px;margin-bottom:9px;color:inherit;cursor:pointer;font:inherit}
+.item:active{background:#16222f}
+.item .ico{font-size:24px;width:34px;text-align:center;flex:none}
+.item .tt{flex:1;min-width:0}
+.item .name{font-size:16px;font-weight:600}
+.item .desc{font-size:13px;color:#93a5b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .arr{color:#5f7284;font-size:18px}
+.badge{font-size:11px;border-radius:999px;padding:2px 9px;font-weight:600;flex:none}
+.on{background:#123324;color:#4ade80}.wait{background:#332a12;color:#fbbf24}
+.back{background:none;border:none;color:#7dd3fc;font-size:15px;cursor:pointer;padding:8px 0;font:inherit}
+.panel{background:#111922;border:1px solid #1f2d3f;border-radius:14px;padding:18px;margin-top:8px}
+.panel h2{font-size:21px;margin-bottom:6px}
+.panel .d{color:#a9bccb;font-size:14px;margin-bottom:14px}
+.use{background:#0d141d;border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.use b{color:#7dd3fc}
+textarea,input[type=text]{width:100%;background:#0d141d;border:1px solid #223145;border-radius:10px;color:#e8eef4;padding:11px 12px;font:inherit;font-size:15px;margin-bottom:10px}
+textarea{min-height:84px;resize:vertical}
+.btn{display:inline-block;background:#ff5c7a;color:#fff;border:none;border-radius:10px;padding:11px 20px;font-size:15px;font-weight:600;cursor:pointer;font:inherit}
+.btn:disabled{opacity:.5}
+.btn2{background:#1c2a3a;color:#d7e4ef}
+.out{background:#0d141d;border-radius:10px;padding:13px 14px;font-size:14.5px;white-space:pre-wrap;word-break:break-word;margin-top:12px;min-height:20px}
+.out:empty{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 4px;border-bottom:1px solid #1c2a3a}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+a{color:#7dd3fc;text-decoration:none}
+.links a{display:inline-block;background:#1c2a3a;border-radius:8px;padding:7px 13px;margin:0 7px 8px 0;font-size:13.5px}
+footer{text-align:center;color:#5f7284;font-size:12.5px;margin-top:38px}
+.ticker{background:#111922;border:1px solid #1f2d3f;border-radius:12px;padding:10px 12px;margin:6px 0 4px;overflow:hidden}
+.ticker .th{font-size:13px;color:#ffd166;font-weight:600;margin-bottom:6px}
+.ticker .track{display:flex;gap:36px;white-space:nowrap;width:max-content;animation:tick 45s linear infinite}
+.ticker:hover .track{animation-play-state:paused}
+.ticker a{color:#d7e4ef;font-size:14px}
+.ticker .ni{color:#d7e4ef;font-size:14px;cursor:pointer;background:none;border:none;padding:0;font:inherit;white-space:nowrap}
+.ticker .ni:active{color:#ffd166}
+.ndetail{background:#0d141d;border:1px solid #1f2d3f;border-radius:10px;padding:12px 14px;margin-top:10px;white-space:normal}
+.ndetail .nt{font-size:15px;font-weight:600;color:#fff;margin-bottom:6px}
+.ndetail .nb{font-size:14px;line-height:1.65;color:#c3d2e0;white-space:pre-wrap}
+.ndetail .ns{font-size:12px;color:#5f7284;margin-top:8px}
+.ndetail .ns a{color:#5f7284;text-decoration:underline}
+.ndetail .nx{float:right;background:#1c2a3a;color:#d7e4ef;border:none;border-radius:8px;padding:4px 12px;font-size:13px;cursor:pointer}
+.ticker .tm{color:#5f7284;font-size:12px;margin-right:6px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.hidden{display:none}
+.chatlog{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.msg{border-radius:12px;padding:10px 13px;font-size:14.5px;white-space:pre-wrap;word-break:break-word;max-width:92%}
+.msg.me{align-self:flex-end;background:#ff5c7a;color:#fff}
+.msg.bot{align-self:flex-start;background:#0d141d}
+.msg.err{align-self:flex-start;background:#33151c;color:#fda4af}
+.taskrow{display:flex;gap:8px;margin-top:12px}
+.taskrow textarea{flex:1;margin:0;min-height:48px}
+.taskrow .btn{flex:none;align-self:flex-end}
+.hint{color:#5f7284;font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>li<span class="heart">520</span> skill 机器人总部</h1>
+<p class="sub">仓库下载的 skill 机器人 · 点开就能下达任务</p><!-- v3-skill -->
+<div class="domains"><span>li520.duckdns.org</span><span>bagua888.duckdns.org</span><span>kun888.duckdns.org</span></div>
+</header>
+<section class="ticker" id="ticker"></section>
+<main id="home"></main>
+<section id="detail" class="hidden"></section>
+<footer>网页里直接下达任务，机器人当场回复 · 本页不存任何密钥</footer>
+</div>
+
+<script>
+/* ===== 机器人清单：以后加新机器人，只往这里加一条 =====
+   type: chat=在线聊天 price=查价 xread=X阅读 sherlock=用户名查 info=入口说明 */
+const ROBOTS = [
+ {cat:"🤖 免费 AI skill（全 0 元）"},
+ {id:"kilo",ico:"🧠",name:"Kilo 免费 AI",desc:"不用注册，点开直接聊",status:"on",type:"chat",
+  detail:"免费大模型，续写、翻译、问答都能干。注意：内容可能被服务方记录，别发隐私。",
+  use:"<b>下面直接输入就能聊</b>，不用密钥。"},
+ {id:"glm",ico:"🇨🇳",name:"OpenRouter GLM",desc:"免费中文大模型，备用大脑",status:"on",type:"info",
+  detail:"GLM 免费线路，中文强。网页里由免费线路驱动，直接下达任务。",
+  use:"<b>下面直接输入任务</b>。"},
+ {id:"gemini",ico:"✨",name:"Gemini Flash",desc:"谷歌免费模型，快",status:"on",type:"info",
+  detail:"日常问答和翻译。网页里由免费线路驱动，直接下达任务。",
+  use:"<b>下面直接输入任务</b>。"},
+
+ {id:"groq",ico:"✍️",name:"Groq 写小说",desc:"免费快速写小说聊天",status:"on",type:"groq",
+  detail:"Groq 免费线路，速度快，写小说、续写、聊天都行。每天免费额度有限。",
+  use:"<b>首次粘贴一次你的 Groq key</b>（gsk_ 开头），只存在你这台手机浏览器里，不上传、不写进网页。之后直接下达任务。"},
+
+ {cat:"🛠️ skill 工具箱"},
+ {id:"crypto",ico:"💱",name:"Crypto 跨所查价",desc:"一次看多家交易所 BTC 价差",status:"on",type:"price",
+  detail:"实测 8 家交易所最高最低差 41 美元。买之前多看一眼不吃亏。",
+  use:"点下面按钮<b>实时查价</b>，或在输入框里下达分析任务。"},
+ {id:"gma",ico:"🏛️",name:"聪明钱 GetMarketAlerts",desc:"查国会议员/机构/内部人买卖",status:"on",type:"info",
+  detail:"2026-12-23新装，免费免key，只读SEC和国会公开申报。实测NVDA国会交易56笔。缺点：披露可迟45天，只能当滞后证据。对方不让网页跨站直连，查真实数据点下面复制口令发我，我当场查。",
+  use:"<b>点复制口令发给我</b>查真实数据，或在输入框问怎么看聪明钱。",
+  copy:"用GetMarketAlerts帮我查NVDA最近的国会交易和内部人买卖，标注申报日期"},
+ {id:"sam",ico:"📈",name:"大盘状态 Sam's Market",desc:"免费只读美股大盘状态/个股简报",status:"on",type:"info",
+  detail:"2026-12-24新装，免费免key，只读不能下单。查SPY大盘状态（牛/谨慎/熊）、报价、基本面、技术面、个股一键简报。实测大盘caution，SPY在200日线下方。缺点：免费托管闲置休眠，首调慢（最长约50秒）；新项目稳定性待验证。网页不能直连，查真实数据点下面复制口令发我，我当场查。",
+  use:"<b>点复制口令发给我</b>查真实数据，或在输入框问大盘状态怎么看。",
+  copy:"用Sam's Market帮我查当前大盘状态，再给我NVDA的个股简报"},
+ {id:"xkit",ico:"🔍",name:"X 阅读器 muse-xkit",desc:"贴 X 链接，读出原文",status:"on",type:"xread",
+  detail:"不用登录读 X 帖子。下面贴链接直接读；要翻译核心，把原文贴进输入框下达任务。",
+  use:"<b>下面贴链接点读取</b>。"},
+ {id:"xradar",ico:"📡",name:"X 选题雷达",desc:"76个优质账号，每天早8点简报",status:"on",type:"info",
+  detail:"盯官方/研究员/独立开发者/羊毛号/技术号76个账号，过滤广告重复。每天08:05简报：热点、小账号爆款、赚钱信息差、免费羊毛、开源项目；每小时巡检官方重大发布，无则安静。数据走muse-xkit实抓，失败如实报，不编数据。",
+  use:"<b>点复制口令发给我</b>要最新简报，或在输入框问选题怎么改成你的帖子。",
+  copy:"把X选题雷达最新简报发我，并挑3条改成适合@nkmt001的选题"},
+ {id:"sherlock",ico:"🕵️",name:"用户名侦探 Sherlock",desc:"一个用户名扫 400+ 平台",status:"on",type:"sherlock",
+  detail:"输入用户名，生成各平台主页链接逐个核对。",
+  use:"<b>下面输入用户名</b>生成链接，或在输入框里下达分析任务。"},
+ {id:"voice",ico:"🎙️",name:"声音克隆 voice-clone",desc:"给段录音，用这声音念字",status:"wait",type:"info",
+  detail:"给一段 3–10 秒干净录音 + 对应文字，就能克隆声音念任何内容。录音会上传到公开演示服务，别发隐私。",
+  use:"在输入框里<b>写配音文案或问录音要求</b>。"},
+ {id:"camoufox",ico:"🦊",name:"Camoufox 反检测浏览器",desc:"网站拦验证时的备用浏览器",status:"on",type:"info",
+  detail:"普通浏览器被网站验证拦住时的备用浏览器 skill。",
+  use:"在输入框里<b>下达任务或问用法</b>。"},
+ {id:"agent2api",ico:"🔌",name:"Agent2API 网关",desc:"AI 额度转本地 API，待注册",status:"wait",type:"info",
+  detail:"装好了等注册管理员。",
+  use:"在输入框里<b>问注册和配置步骤</b>。"},
+ {id:"github",ico:"🐙",name:"GitHub",desc:"代码仓库已连通",status:"on",type:"info",
+  detail:"查代码、建仓库、部署网站都走它。",
+  use:"入口：<a href='https://github.com/pdf07' target='_blank'>github.com/pdf07</a>，或在输入框里下达任务。"},
+];
+
+
+/* ===== 每个机器人的角色：网页里下达任务时按角色回复 ===== */
+const PROMPTS={
+ kilo:"你是Kilo免费AI助手。中文简洁直接，续写翻译问答都行。",
+ glm:"你是GLM中文大模型（网页版由免费线路驱动）。中文回答，逻辑清楚。",
+ gemini:"你是Gemini Flash（网页版由免费线路驱动）。回答快而准，中文。",
+ crypto:"你是crypto跨所查价skill机器人。解释交易所价差、套利空间、手续费影响，结合上方实时价分析。中文简洁，不给投资建议。",
+ gma:"你是GetMarketAlerts聪明钱skill机器人。解释国会交易、13F、内部人买卖怎么看，提醒披露可迟45天是滞后证据，不给投资建议。中文简洁。",
+ sam:"你是Sam's Market大盘状态skill机器人。解释SPY大盘状态（牛/谨慎/熊）、50/200日均线、回撤、个股基本面技术面怎么看，提醒闲置休眠首调慢，不给投资建议。中文简洁。",
+ xkit:"你是muse-xkit X阅读器skill机器人。用户贴帖子内容或问X话题：翻译核心、提炼要点、帮写共鸣回复（140中文字内）。中文。",
+ xradar:"你是X选题雷达skill机器人。帮把热点/小账号爆款/赚钱信息差/羊毛/开源项目改成适合纽约华人骑手+市场+AI实测账号的选题，带实操和链接，不标题党。中文简洁。",
+ sherlock:"你是Sherlock用户名侦探skill机器人。帮分析用户名线索、各平台核对方法、真假账号辨别。只用公开信息。中文。",
+ voice:"你是voice-clone声音克隆skill机器人。指导录音要求（3-10秒干净录音+准确文字）、写配音文案。中文。",
+ camoufox:"你是Camoufox反检测浏览器skill机器人。解答网站验证拦截、浏览器指纹问题，给实操步骤。中文。",
+ agent2api:"你是Agent2API网关skill机器人。解答本地API网关注册、配置、调用问题。中文，给具体步骤。",
+ groq:"你是Groq写小说机器人。擅长中文小说创作、续写、改写和聊天。按用户要求写，文笔流畅，情节连贯，记住上下文人物和剧情。直接给正文，少废话。",
+ github:"你是GitHub skill机器人。解答仓库、代码、部署问题，给具体命令和步骤。中文。"
+};
+const HIST={}; // 每机器人多轮上下文（仅本页会话）
+
+/*NEWS_START*/
+const NEWS=[
+ {
+  "t": "2026-12-27T13:13:00Z",
+  "title": "马斯克谈数字超级智能与人形机器人，浏览246万",
+  "url": "https://x.com/elonmusk/status/2137083754195644885"
+ },
+ {
+  "t": "2026-12-27T13:13:00Z",
+  "title": "马斯克称AA基准后已有许多改进，浏览127万",
+  "url": "https://x.com/elonmusk/status/2137052839180681674"
+ },
+ {
+  "t": "2026-12-27T13:13:00Z",
+  "title": "SpaceX猎鹰9号从加州发射27颗星链卫星，浏览126万",
+  "url": "https://x.com/SpaceX/status/2136975877590450682"
+ },
+ {
+  "t": "2026-12-27T13:13:00Z",
+  "title": "SpaceX确认27颗星链卫星已部署，浏览110万",
+  "url": "https://x.com/SpaceX/status/2136968018433642959"
+ }
+];
+/*NEWS_END*/
+let NEWS_FRESH=[];
+function esc(x){return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function openNews(i){
+  const n=NEWS_FRESH[i];if(!n)return;
+  const d=document.getElementById('ndetail');if(!d)return;
+  d.innerHTML=`<button class="nx" onclick="closeNews()">关闭</button><div class="nt">${esc(n.title)}</div><div class="nb">${esc(n.detail||'暂无详细信息')}</div><div class="ns">原帖：<a href="${n.url}" target="_blank" rel="noopener">${n.url}</a></div>`;
+  d.classList.remove('hidden');
+  d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeNews(){const d=document.getElementById('ndetail');if(d)d.classList.add('hidden')}
+function renderNews(){
+  const box=document.getElementById('ticker');if(!box)return;
+  const now=Date.now();
+  NEWS_FRESH=NEWS.filter(n=>now-new Date(n.t).getTime()<24*3600*1000)
+    .sort((a,b)=>new Date(b.t)-new Date(a.t));
+  if(!NEWS_FRESH.length){box.innerHTML='<div class="th">📰 最近24小时重大新闻</div><div style="color:#93a5b5;font-size:14px">暂无24小时内新闻，明早简报后更新。</div>';return}
+  const items=NEWS_FRESH.map((n,i)=>{
+    const d=new Date(n.t),tm=d.toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    return `<button class="ni" onclick="openNews(${i})"><span class="tm">${tm}</span>${esc(n.title)}</button>`;
+  }).join('');
+  box.innerHTML=`<div class="th">📰 最近24小时重大新闻（${NEWS_FRESH.length}条，点开看详情，过期自动删除）</div><div class="track">${items}${items}</div><div class="ndetail hidden" id="ndetail"></div>`;
+}
+renderNews();setInterval(renderNews,60000);
+const home=document.getElementById('home'),detail=document.getElementById('detail');
+function badge(s){return s==='on'?'<span class="badge on">可用</span>':'<span class="badge wait">待办</span>'}
+function renderHome(){
+  let h='';
+  for(const r of ROBOTS){
+    if(r.cat){h+=`<div class="cat">${r.cat}</div>`;continue}
+    h+=`<button class="item" onclick="openBot('${r.id}')"><span class="ico">${r.ico}</span>
+        <span class="tt"><span class="name">${r.name}</span><br><span class="desc">${r.desc}</span></span>
+        ${badge(r.status)}<span class="arr">›</span></button>`;
+  }
+  home.innerHTML=h;home.classList.remove('hidden');detail.classList.add('hidden');
+  window.scrollTo(0,0);
+}
+function panelHTML(r){
+  let extra='';
+
+  if(r.type==='price')extra=`
+    <button class="btn" id="priceBtn" onclick="loadPrice()">实时查价</button>
+    <div class="out" id="priceOut"></div>`;
+  if(r.type==='xread')extra=`
+    <input type="text" id="xIn" placeholder="贴 X 帖子链接">
+    <button class="btn" onclick="readX()">读取</button>
+    <div class="out" id="xOut"></div>`;
+  if(r.type==='sherlock')extra=`
+    <input type="text" id="shIn" placeholder="输入用户名">
+    <button class="btn" onclick="sherlock()">生成链接</button>
+    <div class="out links" id="shOut"></div>`;
+  if(r.type==='groq')extra+=`
+    <div id="groqKeyBox"></div>`;
+  extra+=`
+    <div class="chatlog" id="log-${r.id}"></div>
+    <div class="taskrow">
+      <textarea id="in-${r.id}" placeholder="给${r.name}下达任务…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTask('${r.id}')}"></textarea>
+      <button class="btn" id="btn-${r.id}" onclick="sendTask('${r.id}')">发送</button>
+    </div>
+    <div class="hint">回车发送 · 机器人当场回复 · 别发隐私（免费线路可能记录内容）</div>`;
+  if(r.copy)extra+=`<div style="margin-top:10px"><button class="btn btn2" onclick="navigator.clipboard.writeText('${r.copy}');this.textContent='已复制，去 Muse 粘贴'">复制口令（去 Muse 用）</button></div>`;
+  return `<button class="back" onclick="renderHome()">‹ 返回总部</button>
+    <div class="panel"><h2>${r.ico} ${r.name}</h2><p class="d">${r.detail}</p>
+    <div class="use">${r.use}</div>${extra}</div>`;
+}
+function openBot(id){
+  const r=ROBOTS.find(x=>x.id===id);if(!r)return;
+  detail.innerHTML=panelHTML(r);
+  home.classList.add('hidden');detail.classList.remove('hidden');
+  location.hash=id;window.scrollTo(0,0);
+  if(r.type==='price')loadPrice();
+  if(r.type==='groq')renderGroqKey();
+}
+function addMsg(id,text,cls){
+  const log=document.getElementById('log-'+id);if(!log)return null;
+  const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;
+  log.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'});return d;
+}
+function groqKey(){try{return localStorage.getItem('groq_key')||''}catch(e){return ''}}
+function renderGroqKey(){
+  const box=document.getElementById('groqKeyBox');if(!box)return;
+  if(groqKey()){
+    box.innerHTML=`<div class="use">✅ key 已存本机，可直接下达任务。<button class="btn btn2" style="padding:4px 12px;font-size:13px;margin-left:8px" onclick="localStorage.removeItem('groq_key');renderGroqKey()">换 key</button></div>`;
+  }else{
+    box.innerHTML=`<input type="text" id="groqKeyIn" placeholder="粘贴 Groq key（gsk_ 开头）" autocomplete="off">
+    <button class="btn" onclick="saveGroqKey()">保存 key 到本机</button>
+    <div class="hint">key 只存你手机浏览器 localStorage，不会出现在网页源码里。</div>`;
+  }
+}
+function saveGroqKey(){
+  const v=document.getElementById('groqKeyIn').value.trim();
+  if(!v.startsWith('gsk_')){alert('key 不对，要 gsk_ 开头的一长串');return}
+  try{localStorage.setItem('groq_key',v)}catch(e){alert('浏览器不让存，换个浏览器试试');return}
+  renderGroqKey();
+}
+async function sendTask(id){
+  const inp=document.getElementById('in-'+id),btn=document.getElementById('btn-'+id);
+  const q=inp.value.trim();if(!q||btn.disabled)return;
+  inp.value='';addMsg(id,q,'me');
+  const wait=addMsg(id,'思考中，免费模型可能要等一会儿…','bot');
+  btn.disabled=true;btn.textContent='…';
+  HIST[id]=HIST[id]||[];
+  const msgs=[{role:'system',content:PROMPTS[id]||PROMPTS.kilo},
+              ...HIST[id],{role:'user',content:q}];
+  try{
+    const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),120000);
+    let res;
+    if(id==='groq'){
+      const key=groqKey();
+      if(!key){wait.className='msg err';wait.textContent='先在上面粘贴 Groq key（gsk_ 开头）保存，再发送。';inp.value=q;btn.disabled=false;btn.textContent='发送';return}
+      res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+        method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},signal:ctrl.signal,
+        body:JSON.stringify({model:'openai/gpt-oss-120b',messages:msgs})});
+    }else{
+      res=await fetch('https://ai-gateway.kilo.ai/api/v1/chat/completions',{
+        method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
+        body:JSON.stringify({model:'kilo-auto/free',messages:msgs})});
+    }
+    clearTimeout(to);
+    if(!res.ok){let t='';try{t=(await res.json())?.error?.message||''}catch(e){}throw new Error('HTTP '+res.status+(t?' '+t:''))}
+    const d=await res.json();
+    const ans=d.choices?.[0]?.message?.content;
+    if(!ans)throw new Error('空回复');
+    wait.textContent=ans;
+    HIST[id].push({role:'user',content:q},{role:'assistant',content:ans});
+    if(HIST[id].length>20)HIST[id]=HIST[id].slice(-20);
+  }catch(e){
+    wait.className='msg err';
+    wait.textContent='没发出去（'+(e.name==='AbortError'?'超时':e.message)+'），再点一次发送重试。';
+    inp.value=q;
+  }
+  btn.disabled=false;btn.textContent='发送';inp.focus();
+}
+async function loadPrice(){
+  const out=document.getElementById('priceOut');if(!out)return;
+  out.textContent='查价中…';
+  try{
+    const [cg,cb]=await Promise.all([
+      fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true').then(r=>r.json()),
+      fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot').then(r=>r.json()).catch(()=>null)]);
+    const f=n=>'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:0});
+    const ch=n=>(n>=0?'▲':'▼')+Math.abs(n).toFixed(2)+'%';
+    out.innerHTML=`<table>
+      <tr><td>比特币 BTC</td><td>${f(cg.bitcoin.usd)} ${ch(cg.bitcoin.usd_24h_change)}</td></tr>
+      <tr><td>以太坊 ETH</td><td>${f(cg.ethereum.usd)} ${ch(cg.ethereum.usd_24h_change)}</td></tr>
+      ${cb?`<tr><td>Coinbase BTC</td><td>${f(cb.data.amount)}</td></tr>`:''}
+      </table><div style="color:#5f7284;font-size:12px;margin-top:8px">CoinGecko 实时价 · 24小时涨跌</div>`;
+  }catch(e){out.textContent='查价失败，稍后再试。'}
+}
+async function readX(){
+  const v=document.getElementById('xIn').value.trim(),out=document.getElementById('xOut');
+  const m=v.match(/status\/(\d+)/);
+  if(!m){out.textContent='链接不对，要带 status/数字 的帖子链接。';return}
+  out.textContent='读取中…';
+  try{
+    const d=await fetch('https://api.fxtwitter.com/status/'+m[1]).then(r=>r.json());
+    const t=d.tweet;
+    out.textContent=t?(`@${t.author.screen_name}：\n${t.text}\n\n❤️ ${t.likes} · 🔁 ${t.retweets}`):'没读到，可能被删或受限。把链接贴到下方输入框下达任务。';
+  }catch(e){out.textContent='读取失败。稍后再试，或把原文贴到下方输入框。'}
+}
+function sherlock(){
+  const u=document.getElementById('shIn').value.trim(),out=document.getElementById('shOut');
+  if(!u)return;
+  const sites=[['GitHub','https://github.com/'],['X','https://x.com/'],['Instagram','https://instagram.com/'],
+    ['Reddit','https://reddit.com/user/'],['TikTok','https://tiktok.com/@'],['YouTube','https://youtube.com/@'],
+    ['Telegram','https://t.me/'],['Facebook','https://facebook.com/']];
+  out.innerHTML=sites.map(([n,b])=>`<a href="${b}${encodeURIComponent(u)}" target="_blank">${n}</a>`).join('')
+    +'<div style="color:#93a5b5;font-size:13px">点开逐个看是不是本人；逐个点开核对是不是本人。</div>';
+}
+renderHome();
+if(location.hash)openBot(location.hash.slice(1));
+</script>
+</body>
+</html>
