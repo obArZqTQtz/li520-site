@@ -269,7 +269,9 @@ function panelHTML(r){
   if(r.type==='groq')extra+=`
     <div id="groqKeyBox"></div>`;
   if(r.type==='gemini')extra+=`
-    <div id="geminiKeyBox"></div>`;
+    <div id="geminiKeyBox"></div>
+    <div class="hint">生图：说“生成图片…” · 配音：说“配音：文字” · 视频：说“生成视频…” · 深度调研：说“深度调研…” · 长PDF：选文件后提问</div>
+    <input type="file" id="geminiFile" accept=".pdf,.txt,.md,image/*" style="margin:8px 0">`;
   extra+=`
     <div class="chatlog" id="log-${r.id}"></div>
     <div class="taskrow">
@@ -331,6 +333,15 @@ function saveGeminiKey(){
   try{localStorage.setItem('gemini_key',v)}catch(e){}
   renderGeminiKey();
 }
+function pcmToWav(pcm,rate){
+  const buf=new ArrayBuffer(44+pcm.length),v=new DataView(buf);
+  const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  ws(0,'RIFF');v.setUint32(4,36+pcm.length,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,pcm.length,true);
+  new Uint8Array(buf,44).set(pcm);
+  return new Blob([buf],{type:'audio/wav'});
+}
 async function sendTask(id){
   const inp=document.getElementById('in-'+id),btn=document.getElementById('btn-'+id);
   const q=inp.value.trim();if(!q||btn.disabled)return;
@@ -352,6 +363,66 @@ async function sendTask(id){
     }else if(id==='geminicli'){
       const key=geminiKey();
       if(!key){wait.className='msg err';wait.textContent='先在上面粘贴 Gemini key 保存，再发送。';inp.value=q;btn.disabled=false;btn.textContent='发送';return}
+      const fileEl=document.getElementById('geminiFile');
+      if(fileEl&&fileEl.files&&fileEl.files[0]){
+        const f=fileEl.files[0];
+        const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+        const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
+          method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:ctrl.signal,
+          body:JSON.stringify({contents:[{role:'user',parts:[{inlineData:{mimeType:f.type||'application/pdf',data:b64}},{text:q}]}]})});
+        if(!r.ok){let t='';try{t=(await r.json())?.error?.message||''}catch(e){}throw new Error('HTTP '+r.status+' '+t)}
+        const dd=await r.json();
+        wait.textContent=dd.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'空回复';
+        clearTimeout(to);btn.disabled=false;btn.textContent='发送';inp.focus();return;
+      }
+      if(/^配音[:：]/.test(q)){
+        const text=q.replace(/^配音[:：]/,'');
+        let lastErr='';
+        for(const m of ['gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts']){
+          const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{
+            method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:ctrl.signal,
+            body:JSON.stringify({contents:[{role:'user',parts:[{text:'朗读：'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Kore'}}}}})});
+          if(!r.ok){try{lastErr='HTTP '+r.status+' '+((await r.json())?.error?.message||'')}catch(e){lastErr='HTTP '+r.status}continue}
+          const dd=await r.json();
+          const part=dd.candidates?.[0]?.content?.parts?.find(x=>x.inlineData);
+          if(part){
+            const raw=atob(part.inlineData.data);const buf=new Uint8Array(raw.length);
+            for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i);
+            const wav=pcmToWav(buf,24000);
+            wait.innerHTML='';const au=document.createElement('audio');au.controls=true;au.src=URL.createObjectURL(wav);wait.appendChild(au);
+            clearTimeout(to);btn.disabled=false;btn.textContent='发送';inp.focus();return;
+          }
+          lastErr='没返回音频';
+        }
+        throw new Error(lastErr);
+      }
+      if(/生成视频|做个视频/.test(q)){
+        const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/veo-3.1-generate-preview:predictLongRunning',{
+          method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:ctrl.signal,
+          body:JSON.stringify({instances:[{prompt:q}],parameters:{aspectRatio:'16:9'}})});
+        if(!r.ok){let t='';try{t=(await r.json())?.error?.message||''}catch(e){}throw new Error('视频 HTTP '+r.status+' '+t+'（免费额度可能不支持视频）')}
+        let op=await r.json();
+        wait.textContent='视频生成中，可能要几分钟…';
+        for(let i=0;i<60&&!op.done;i++){
+          await new Promise(res=>setTimeout(res,10000));
+          const pr=await fetch('https://generativelanguage.googleapis.com/v1beta/'+op.name,{headers:{'x-goog-api-key':key}});
+          op=await pr.json();
+        }
+        const uri=op.response?.generateVideoResponse?.generatedSamples?.[0]?.video?.uri;
+        if(!uri)throw new Error('视频没生成出来');
+        wait.innerHTML='';const v=document.createElement('video');v.controls=true;v.style.maxWidth='100%';
+        v.src=uri+(uri.includes('?')?'&':'?')+'key='+key;wait.appendChild(v);
+        clearTimeout(to);btn.disabled=false;btn.textContent='发送';inp.focus();return;
+      }
+      if(/深度调研|调研一下/.test(q)){
+        const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
+          method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:ctrl.signal,
+          body:JSON.stringify({contents:[{role:'user',parts:[{text:q+'。请联网核查，给结论、依据和来源链接。'}]}],tools:[{google_search:{}}]})});
+        if(!r.ok){let t='';try{t=(await r.json())?.error?.message||''}catch(e){}throw new Error('HTTP '+r.status+' '+t)}
+        const dd=await r.json();
+        wait.textContent=dd.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'空回复';
+        clearTimeout(to);btn.disabled=false;btn.textContent='发送';inp.focus();return;
+      }
       if(/图片|画一|画个|生成.*图|生图/.test(q)){
         let lastErr='';
         for(const m of ['gemini-3.1-flash-image','gemini-2.5-flash-image','gemini-3-pro-image']){
