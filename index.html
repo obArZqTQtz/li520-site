@@ -115,8 +115,8 @@ const ROBOTS = [
   use:"<b>真实数据在下面</b>，不用复制口令。",
   copy:"用GetMarketAlerts帮我查NVDA最近的国会交易和内部人买卖，标注申报日期"},
  {id:"sam",ico:"📈",name:"大盘状态 Sam's Market",desc:"免费只读美股大盘状态/个股简报",status:"on",type:"info",
-  detail:"2026-12-24新装，免费免key，只读不能下单。查SPY大盘状态（牛/谨慎/熊）、报价、基本面、技术面、个股一键简报。实测大盘caution，SPY在200日线下方。缺点：免费托管闲置休眠，首调慢（最长约50秒）；新项目稳定性待验证。网页不能直连，查真实数据点下面复制口令发我，我当场查。",
-  use:"<b>点复制口令发给我</b>查真实数据，或在输入框问大盘状态怎么看。",
+  detail:"大盘真实状态在下面，每天早上更新。",
+  use:"<b>看下面真实数据</b>，不用复制口令。",
   copy:"用Sam's Market帮我查当前大盘状态，再给我NVDA的个股简报"},
  {id:"xkit",ico:"🔍",name:"X 阅读器 muse-xkit",desc:"贴 X 链接，读出原文",status:"on",type:"xread",
   detail:"不用登录读 X 帖子。下面贴链接直接读；要翻译核心，把原文贴进输入框下达任务。",
@@ -274,8 +274,16 @@ function panelHTML(r){
 • Emollick谈微软AI叙事落差 9万浏览
 • 小账号无真爆款；海外赚钱信息差：无；真免费羊毛：无
 /*XRADAR_END*/</div>`;
-  if(r.id==='sam')extra+=`<div class="out" style="white-space:pre-wrap;text-align:left">⚠️ Sam's Market今晚连不上（免费托管休眠/故障），不装能用。
-📊 替代真实数据（2026-12-30）：恐惧贪婪44.4恐惧，VIX 16.82，Put/Call 0.75偏空，加密恐惧贪婪19极度恐惧。</div>`;
+  if(r.id==='sam')extra+=`<div class="out" style="white-space:pre-wrap;text-align:left">/*SAM_START*/
+📅 2026-12-30收盘真实状态（每天早上更新）
+• 标普500 7,331.42（-0.84%，连跌3天）
+• 纳指 24,729.82（-0.83%）· 道指 49,967.99（跌破5万）
+• 英伟达 -2.46% · Meta -2.34% · 微软 +0.07% · 特斯拉 +0.86%
+• 恐惧贪婪44.4（恐惧）· VIX 16.82 · Put/Call 0.75偏空
+• 10年期美债5.06% · 美元106.99 · 黄金$3,523 · BTC约$49,729
+判断：谨慎偏空。连跌+高利率+美元强，不追高。
+⚠️ Sam's Market服务今晚连不上，以上为市场收盘数据替代。不构成投资建议。
+/*SAM_END*/</div>`;
   if(r.type==='groq')extra+=`
     <div id="groqKeyBox"></div>`;
   if(r.type==='gemini')extra+=`
