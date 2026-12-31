@@ -111,8 +111,8 @@ const ROBOTS = [
   detail:"实测 8 家交易所最高最低差 41 美元。买之前多看一眼不吃亏。",
   use:"点下面按钮<b>实时查价</b>，或在输入框里下达分析任务。"},
  {id:"gma",ico:"🏛️",name:"聪明钱 GetMarketAlerts",desc:"查国会议员/机构/内部人买卖",status:"on",type:"info",
-  detail:"2026-12-23新装，免费免key，只读SEC和国会公开申报。实测NVDA国会交易56笔。缺点：披露可迟45天，只能当滞后证据。对方不让网页跨站直连，查真实数据点下面复制口令发我，我当场查。",
-  use:"<b>点复制口令发给我</b>查真实数据，或在输入框问怎么看聪明钱。",
+  detail:"只读SEC和国会公开申报，披露可迟45天，是滞后证据。下面是真实数据快照，每天早上更新。",
+  use:"<b>真实数据在下面</b>，不用复制口令。",
   copy:"用GetMarketAlerts帮我查NVDA最近的国会交易和内部人买卖，标注申报日期"},
  {id:"sam",ico:"📈",name:"大盘状态 Sam's Market",desc:"免费只读美股大盘状态/个股简报",status:"on",type:"info",
   detail:"2026-12-24新装，免费免key，只读不能下单。查SPY大盘状态（牛/谨慎/熊）、报价、基本面、技术面、个股一键简报。实测大盘caution，SPY在200日线下方。缺点：免费托管闲置休眠，首调慢（最长约50秒）；新项目稳定性待验证。网页不能直连，查真实数据点下面复制口令发我，我当场查。",
@@ -247,6 +247,25 @@ function panelHTML(r){
     <input type="text" id="shIn" placeholder="输入用户名">
     <button class="btn" onclick="sherlock()">生成链接</button>
     <div class="out links" id="shOut"></div>`;
+  if(r.id==='gma')extra+=`<div class="out" style="white-space:pre-wrap;text-align:left">/*GMA_START*/
+📅 数据截至 2026-12-30（每天早上更新）
+
+🏛️ 近7天国会交易：只披露1笔买入
+• MPC — Dave Taylor 买入，约$8,001，交易日2026-12-21
+• 卖出：无
+
+💰 近30天大额国会交易
+• ROK — Kevin Hern 卖出 $100K–$250K ×3笔（12-15/12-14/11-27，12-22披露）
+• AMZN — Jared Moskowitz 卖出 $100K–$250K（11-06交易，12-21披露）
+
+📊 市场情绪
+• 恐惧贪婪 44.4（恐惧，-13.3%）
+• 加密恐惧贪婪 19（极度恐惧）
+• Put/Call 0.75（偏空）
+• VIX 16.82（+8.2%）
+
+⚠️ 披露可迟45天，滞后证据，不构成投资建议。
+/*GMA_END*/</div>`;
   if(r.type==='groq')extra+=`
     <div id="groqKeyBox"></div>`;
   if(r.type==='gemini')extra+=`
