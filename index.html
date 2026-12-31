@@ -91,15 +91,15 @@ const ROBOTS = [
  {id:"kilo",ico:"🧠",name:"Kilo 免费 AI",desc:"不用注册，点开直接聊",status:"on",type:"chat",
   detail:"免费大模型，续写、翻译、问答都能干。注意：内容可能被服务方记录，别发隐私。",
   use:"<b>下面直接输入就能聊</b>，不用密钥。"},
- {id:"glm",ico:"🇨🇳",name:"OpenRouter GLM",desc:"免费中文大模型，备用大脑",status:"on",type:"info",
-  detail:"GLM 免费线路，中文强。网页里由免费线路驱动，直接下达任务。",
+ {id:"glm",ico:"🇨🇳",name:"免费中文AI（Kilo线路）",desc:"中文聊天，备用大脑",status:"on",type:"info",
+  detail:"网页里由Kilo免费线路驱动，不是真GLM。直接下达任务。",
   use:"<b>下面直接输入任务</b>。"},
- {id:"gemini",ico:"✨",name:"Gemini Flash",desc:"谷歌免费模型，快",status:"on",type:"info",
-  detail:"日常问答和翻译。网页里由免费线路驱动，直接下达任务。",
+ {id:"gemini",ico:"✨",name:"免费快聊（Kilo线路）",desc:"日常问答翻译，快",status:"on",type:"info",
+  detail:"日常问答和翻译。网页里由Kilo免费线路驱动，不是真Gemini（真Gemini用下面全能那个）。",
   use:"<b>下面直接输入任务</b>。"},
 
  {id:"geminicli",ico:"♊",name:"Gemini CLI 全能",desc:"谷歌官方CLI：聊天/分析/调研",status:"on",type:"gemini",
-  detail:"2026-12-30新装谷歌官方 Gemini API CLI v0.8.0，实测免费模型通。网页直连谷歌API：聊天、长文分析、翻译、调研。生图/视频/配音在本地CLI里跑，网页先开文本。",
+  detail:"网页直连谷歌API：聊天、长PDF、深度调研、配音、视频。生图谷歌免费额度0，自动切免费生图线路。",
   use:"<b>首次粘贴一次你的 Gemini key</b>（AI Studio免费建），只存你手机浏览器，不写进网页。之后直接下达任务。"},
 
  {id:"groq",ico:"✍️",name:"Groq 写小说",desc:"免费快速写小说聊天",status:"on",type:"groq",
@@ -125,7 +125,7 @@ const ROBOTS = [
   detail:"盯官方/研究员/独立开发者/羊毛号/技术号76个账号，过滤广告重复。每天08:05简报：热点、小账号爆款、赚钱信息差、免费羊毛、开源项目；每小时巡检官方重大发布，无则安静。数据走muse-xkit实抓，失败如实报，不编数据。",
   use:"<b>点复制口令发给我</b>要最新简报，或在输入框问选题怎么改成你的帖子。",
   copy:"把X选题雷达最新简报发我，并挑3条改成适合@nkmt001的选题"},
- {id:"sherlock",ico:"🕵️",name:"用户名侦探 Sherlock",desc:"一个用户名扫 400+ 平台",status:"on",type:"sherlock",
+ {id:"sherlock",ico:"🕵️",name:"用户名侦探 Sherlock",desc:"一个用户名生成8个平台链接",status:"on",type:"sherlock",
   detail:"输入用户名，生成各平台主页链接逐个核对。",
   use:"<b>下面输入用户名</b>生成链接，或在输入框里下达分析任务。"},
  {id:"voice",ico:"🎙️",name:"声音克隆 voice-clone",desc:"给段录音，用这声音念字",status:"wait",type:"info",
@@ -266,6 +266,16 @@ function panelHTML(r){
 
 ⚠️ 披露可迟45天，滞后证据，不构成投资建议。
 /*GMA_END*/</div>`;
+  if(r.id==='xradar')extra+=`<div class="out" style="white-space:pre-wrap;text-align:left">/*XRADAR_START*/
+📅 2026-12-30简报（64/76账号，127帖，每天早上更新）
+• Musk「Join us!」369万浏览
+• SpaceX Lunarlink月球通信 124万浏览
+• Jeff Dean新主页 jeffdean.info 28万浏览
+• Emollick谈微软AI叙事落差 9万浏览
+• 小账号无真爆款；海外赚钱信息差：无；真免费羊毛：无
+/*XRADAR_END*/</div>`;
+  if(r.id==='sam')extra+=`<div class="out" style="white-space:pre-wrap;text-align:left">⚠️ Sam's Market今晚连不上（免费托管休眠/故障），不装能用。
+📊 替代真实数据（2026-12-30）：恐惧贪婪44.4恐惧，VIX 16.82，Put/Call 0.75偏空，加密恐惧贪婪19极度恐惧。</div>`;
   if(r.type==='groq')extra+=`
     <div id="groqKeyBox"></div>`;
   if(r.type==='gemini')extra+=`
