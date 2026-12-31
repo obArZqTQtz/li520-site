@@ -222,7 +222,7 @@ function renderNews(){
 renderNews();setInterval(renderNews,60000);
 const home=document.getElementById('home'),detail=document.getElementById('detail');
 function badge(s){return s==='on'?'<span class="badge on">可用</span>':'<span class="badge wait">待办</span>'}
-function renderHome(){
+function renderHome(clear){if(clear)history.replaceState(null,'',location.pathname+location.search);
   let h='';
   for(const r of ROBOTS){
     if(r.cat){h+=`<div class="cat">${r.cat}</div>`;continue}
@@ -259,7 +259,7 @@ function panelHTML(r){
     </div>
     <div class="hint">回车发送 · 机器人当场回复 · 别发隐私（免费线路可能记录内容）</div>`;
   if(r.copy)extra+=`<div style="margin-top:10px"><button class="btn btn2" onclick="navigator.clipboard.writeText('${r.copy}');this.textContent='已复制，去 Muse 粘贴'">复制口令（去 Muse 用）</button></div>`;
-  return `<button class="back" onclick="renderHome()">‹ 返回总部</button>
+  return `<button class="back" onclick="renderHome(1)">‹ 返回总部</button>
     <div class="panel"><h2>${r.ico} ${r.name}</h2><p class="d">${r.detail}</p>
     <div class="use">${r.use}</div>${extra}</div>`;
 }
