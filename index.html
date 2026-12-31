@@ -307,7 +307,7 @@ function renderGeminiKey(){
 }
 function saveGeminiKey(){
   const v=document.getElementById('geminiKeyIn').value.trim();
-  if(v.length<10){alert('key 不对，太短');return}
+  if(!v){alert('先粘贴key');return}
   GEMINI_KEY_MEM=v;
   try{localStorage.setItem('gemini_key',v)}catch(e){}
   renderGeminiKey();
