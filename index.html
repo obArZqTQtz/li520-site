@@ -294,11 +294,11 @@ function saveGroqKey(){
   try{localStorage.setItem('groq_key',v)}catch(e){alert('浏览器不让存，换个浏览器试试');return}
   renderGroqKey();
 }
-function geminiKey(){try{return localStorage.getItem('gemini_key')||''}catch(e){return ''}}
+let GEMINI_KEY_MEM='';function geminiKey(){if(GEMINI_KEY_MEM)return GEMINI_KEY_MEM;try{return localStorage.getItem('gemini_key')||''}catch(e){return ''}}
 function renderGeminiKey(){
   const box=document.getElementById('geminiKeyBox');if(!box)return;
   if(geminiKey()){
-    box.innerHTML=`<div class="use">✅ key 已存本机，可直接下达任务。<button class="btn btn2" style="padding:4px 12px;font-size:13px;margin-left:8px" onclick="localStorage.removeItem('gemini_key');renderGeminiKey()">换 key</button></div>`;
+    box.innerHTML=`<div class="use">✅ key 已存本机，可直接下达任务。<button class="btn btn2" style="padding:4px 12px;font-size:13px;margin-left:8px" onclick="GEMINI_KEY_MEM='';try{localStorage.removeItem('gemini_key')}catch(e){};renderGeminiKey()">换 key</button></div>`;
   }else{
     box.innerHTML=`<input type="text" id="geminiKeyIn" placeholder="粘贴 Gemini key" autocomplete="off">
     <button class="btn" onclick="saveGeminiKey()">保存 key 到本机</button>
@@ -307,8 +307,9 @@ function renderGeminiKey(){
 }
 function saveGeminiKey(){
   const v=document.getElementById('geminiKeyIn').value.trim();
-  if(v.length<20){alert('key 不对，太短');return}
-  try{localStorage.setItem('gemini_key',v)}catch(e){alert('浏览器不让存，换个浏览器试试');return}
+  if(v.length<10){alert('key 不对，太短');return}
+  GEMINI_KEY_MEM=v;
+  try{localStorage.setItem('gemini_key',v)}catch(e){}
   renderGeminiKey();
 }
 async function sendTask(id){
