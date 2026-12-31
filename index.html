@@ -98,6 +98,10 @@ const ROBOTS = [
   detail:"日常问答和翻译。网页里由免费线路驱动，直接下达任务。",
   use:"<b>下面直接输入任务</b>。"},
 
+ {id:"geminicli",ico:"♊",name:"Gemini CLI 全能",desc:"谷歌官方CLI：聊天/分析/调研",status:"on",type:"gemini",
+  detail:"2026-12-30新装谷歌官方 Gemini API CLI v0.8.0，实测免费模型通。网页直连谷歌API：聊天、长文分析、翻译、调研。生图/视频/配音在本地CLI里跑，网页先开文本。",
+  use:"<b>首次粘贴一次你的 Gemini key</b>（AI Studio免费建），只存你手机浏览器，不写进网页。之后直接下达任务。"},
+
  {id:"groq",ico:"✍️",name:"Groq 写小说",desc:"免费快速写小说聊天",status:"on",type:"groq",
   detail:"Groq 免费线路，速度快，写小说、续写、聊天都行。每天免费额度有限。",
   use:"<b>首次粘贴一次你的 Groq key</b>（gsk_ 开头），只存在你这台手机浏览器里，不上传、不写进网页。之后直接下达任务。"},
@@ -153,6 +157,7 @@ const PROMPTS={
  voice:"你是voice-clone声音克隆skill机器人。指导录音要求（3-10秒干净录音+准确文字）、写配音文案。中文。",
  camoufox:"你是Camoufox反检测浏览器skill机器人。解答网站验证拦截、浏览器指纹问题，给实操步骤。中文。",
  agent2api:"你是Agent2API网关skill机器人。解答本地API网关注册、配置、调用问题。中文，给具体步骤。",
+ geminicli:"你是Gemini全能机器人。中文简洁直接，分析、翻译、调研、写作都行。",
  groq:"你是Groq写小说机器人。擅长中文小说创作、续写、改写和聊天。按用户要求写，文笔流畅，情节连贯，记住上下文人物和剧情。直接给正文，少废话。",
  github:"你是GitHub skill机器人。解答仓库、代码、部署问题，给具体命令和步骤。中文。"
 };
@@ -244,6 +249,8 @@ function panelHTML(r){
     <div class="out links" id="shOut"></div>`;
   if(r.type==='groq')extra+=`
     <div id="groqKeyBox"></div>`;
+  if(r.type==='gemini')extra+=`
+    <div id="geminiKeyBox"></div>`;
   extra+=`
     <div class="chatlog" id="log-${r.id}"></div>
     <div class="taskrow">
@@ -263,6 +270,7 @@ function openBot(id){
   location.hash=id;window.scrollTo(0,0);
   if(r.type==='price')loadPrice();
   if(r.type==='groq')renderGroqKey();
+  if(r.type==='gemini')renderGeminiKey();
 }
 function addMsg(id,text,cls){
   const log=document.getElementById('log-'+id);if(!log)return null;
@@ -286,6 +294,23 @@ function saveGroqKey(){
   try{localStorage.setItem('groq_key',v)}catch(e){alert('浏览器不让存，换个浏览器试试');return}
   renderGroqKey();
 }
+function geminiKey(){try{return localStorage.getItem('gemini_key')||''}catch(e){return ''}}
+function renderGeminiKey(){
+  const box=document.getElementById('geminiKeyBox');if(!box)return;
+  if(geminiKey()){
+    box.innerHTML=`<div class="use">✅ key 已存本机，可直接下达任务。<button class="btn btn2" style="padding:4px 12px;font-size:13px;margin-left:8px" onclick="localStorage.removeItem('gemini_key');renderGeminiKey()">换 key</button></div>`;
+  }else{
+    box.innerHTML=`<input type="text" id="geminiKeyIn" placeholder="粘贴 Gemini key" autocomplete="off">
+    <button class="btn" onclick="saveGeminiKey()">保存 key 到本机</button>
+    <div class="hint">key 只存你手机浏览器 localStorage，不会出现在网页源码里。没key去 aistudio.google.com/api-keys 免费建。</div>`;
+  }
+}
+function saveGeminiKey(){
+  const v=document.getElementById('geminiKeyIn').value.trim();
+  if(v.length<20){alert('key 不对，太短');return}
+  try{localStorage.setItem('gemini_key',v)}catch(e){alert('浏览器不让存，换个浏览器试试');return}
+  renderGeminiKey();
+}
 async function sendTask(id){
   const inp=document.getElementById('in-'+id),btn=document.getElementById('btn-'+id);
   const q=inp.value.trim();if(!q||btn.disabled)return;
@@ -304,6 +329,21 @@ async function sendTask(id){
       res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
         method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},signal:ctrl.signal,
         body:JSON.stringify({model:'openai/gpt-oss-120b',messages:msgs})});
+    }else if(id==='geminicli'){
+      const key=geminiKey();
+      if(!key){wait.className='msg err';wait.textContent='先在上面粘贴 Gemini key 保存，再发送。';inp.value=q;btn.disabled=false;btn.textContent='发送';return}
+      res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
+        method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:ctrl.signal,
+        body:JSON.stringify({systemInstruction:{parts:[{text:PROMPTS[id]}]},contents:[...HIST[id].map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),{role:'user',parts:[{text:q}]}]})});
+      clearTimeout(to);
+      if(!res.ok){let t='';try{t=(await res.json())?.error?.message||''}catch(e){}throw new Error('HTTP '+res.status+(t?' '+t:''))}
+      const d=await res.json();
+      const ans=d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');
+      if(!ans)throw new Error('空回复');
+      wait.textContent=ans;
+      HIST[id].push({role:'user',content:q},{role:'assistant',content:ans});
+      if(HIST[id].length>20)HIST[id]=HIST[id].slice(-20);
+      btn.disabled=false;btn.textContent='发送';inp.focus();return;
     }else{
       res=await fetch('https://ai-gateway.kilo.ai/api/v1/chat/completions',{
         method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
