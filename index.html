@@ -107,6 +107,9 @@ const ROBOTS = [
   use:"<b>首次粘贴一次你的 Groq key</b>（gsk_ 开头），只存在你这台手机浏览器里，不上传、不写进网页。之后直接下达任务。"},
 
  {cat:"🛠️ skill 工具箱"},
+ {id:"bleed",ico:"🎨",name:"Bleed 设计修图",desc:"排版+修图+特效+代码同一画布",status:"on",type:"bleed",
+  detail:"浏览器里的免费设计工具：像Figma排版、像PS修图，还能加特效、导出代码，AI也能进同一文件改。不用注册，文件留自己电脑。刚上线几天，桌面版还是测试版，记得备份。仓库：github.com/anomalyco/bleed（MIT）",
+  use:"<b>点下面按钮打开在线编辑器</b>就能做封面配图。官方禁止嵌入网页，所以在本页嵌不进去，点开是新窗口，关掉回到本页。"},
  {id:"crypto",ico:"💱",name:"Crypto 跨所查价",desc:"一次看多家交易所 BTC 价差",status:"on",type:"price",
   detail:"实测 8 家交易所最高最低差 41 美元。买之前多看一眼不吃亏。",
   use:"点下面按钮<b>实时查价</b>，或在输入框里下达分析任务。"},
@@ -148,6 +151,7 @@ const PROMPTS={
  kilo:"你是Kilo免费AI助手。中文简洁直接，续写翻译问答都行。",
  glm:"你是GLM中文大模型（网页版由免费线路驱动）。中文回答，逻辑清楚。",
  gemini:"你是Gemini Flash（网页版由免费线路驱动）。回答快而准，中文。",
+ bleed:"你是Bleed设计修图skill机器人。指导排版、修图、特效、导出PNG/SVG/PDF和代码，给具体步骤。中文简洁。",
  crypto:"你是crypto跨所查价skill机器人。解释交易所价差、套利空间、手续费影响，结合上方实时价分析。中文简洁，不给投资建议。",
  gma:"你是GetMarketAlerts聪明钱skill机器人。解释国会交易、13F、内部人买卖怎么看，提醒披露可迟45天是滞后证据，不给投资建议。中文简洁。",
  sam:"你是Sam's Market大盘状态skill机器人。解释SPY大盘状态（牛/谨慎/熊）、50/200日均线、回撤、个股基本面技术面怎么看，提醒闲置休眠首调慢，不给投资建议。中文简洁。",
@@ -236,6 +240,10 @@ function renderHome(clear){if(clear)history.replaceState(null,'',location.pathna
 function panelHTML(r){
   let extra='';
 
+  if(r.type==='bleed')extra=`
+    <a class="btn" href="https://bleed.build/app" target="_blank" rel="noopener">打开 Bleed 在线编辑器</a>
+    <a class="btn btn2" href="https://github.com/anomalyco/bleed" target="_blank" rel="noopener" style="margin-left:8px">仓库地址</a>
+    <div class="hint">免费不用注册，文件留自己电脑。官方禁止iframe嵌入（已实测），所以新窗口打开；做完记得导出备份。</div>`;
   if(r.type==='price')extra=`
     <button class="btn" id="priceBtn" onclick="loadPrice()">实时查价</button>
     <div class="out" id="priceOut"></div>`;
